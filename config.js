@@ -8,15 +8,13 @@ window.KH_CONFIG = {
   flows: {
     requestCode: "https://default7571e4919c534562a9b1e1b1091538.7e.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/18/workflows/412d033b02754d258ec06d2ddfbccd1d/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=ZRFzomWbkgz7_hB84wbVVSKebvG8-jToSLxtVAAbAl8",   // PO-2 Request code
     verifyCode:  "https://default7571e4919c534562a9b1e1b1091538.7e.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/30/workflows/e1619b2dff014affb7a836a89ddfb4a2/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=J8vKs86HjjFSWvKiOlw0rsgr0pc9jTk_CiUJ8eSDVzQ",   // PO-3 Verify code
-    submit:      "https://default7571e4919c534562a9b1e1b1091538.7e.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/00/workflows/04549eef851e4341960e706a944b03d6/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=e4ONXgN2a8hIr-WnRQL_tLpnU7R2cdXyfkIl4zsNebQ"                            // PO-4 Submit form  (after PO-3)
+    submit:      "https://default7571e4919c534562a9b1e1b1091538.7e.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/00/workflows/04549eef851e4341960e706a944b03d6/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=e4ONXgN2a8hIr-WnRQL_tLpnU7R2cdXyfkIl4zsNebQ",                            // PO-4 Submit form  (after PO-3)
+    upload:      "https://default7571e4919c534562a9b1e1b1091538.7e.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/17/workflows/6c1d076ba59f4408bf64cef968478648/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=GLJgq7-R4gvbXl4jJk4Vu1vLoyDBpnQbtPC2GBQtvYE",   // PO-6 Upload file (one file per call)
   },
 
   /* Largest single file a doctor can upload, in MB */
-  maxFileMB: 10,
+  maxFileMB: 20,
 
-  /* Largest total of all files in one submission, in MB
-     (Power Automate accepts about 100 MB per request) */
-  maxTotalMB: 70,
 
   /* Staff page sign-in (Entra ID app "KH Physician Onboarding Portal") */
   msal: {

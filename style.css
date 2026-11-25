@@ -457,3 +457,21 @@ body:not(.staff) .prog{top:64px}
 .cam input{position:absolute;inset:0;opacity:0;cursor:pointer}
 .cam:active{background:var(--soft)}
 @media(pointer:coarse){.q .cam{display:flex}}
+/* side panels also on laptops (1280px+, e.g. 15.6" at 125% zoom) */
+@media(min-width:1280px){
+ .staff .hdr .top{max-width:1640px}
+ .staff.app-on main.wide.three-col{max-width:1640px;display:grid;grid-template-columns:230px minmax(0,1fr) 290px;gap:18px;align-items:start}
+ .staff.app-on .three-col .side{display:block;position:sticky;top:84px;max-height:calc(100vh - 100px);overflow:auto;scrollbar-width:thin}
+}
+@media(min-width:1280px) and (max-width:1599px){
+ .staff .hr table.stack th:nth-child(3),.staff #invRows td[data-l="Registered"]{display:none}
+ .staff .hr table.stack th:nth-child(1){width:27%}.staff .hr table.stack th:nth-child(2){width:36%}
+ .stat b{font-size:24px}
+}
+@media(min-width:1280px) and (max-width:1599px){.staff .hr table.stack th:nth-child(1){width:23%}.staff .hr table.stack th:nth-child(2){width:31%}.staff .hr table.stack th:nth-child(5){width:118px}}
+@media(min-width:1280px) and (max-width:1359px){
+ .staff.app-on main.wide.three-col{display:block;max-width:1100px}
+ .staff.app-on .three-col .side{display:none}
+ .staff .hr table.stack th:nth-child(3),.staff #invRows td[data-l="Registered"]{display:table-cell}
+ .staff .hr table.stack th:nth-child(1){width:20%}.staff .hr table.stack th:nth-child(2){width:28%}
+}

@@ -221,21 +221,38 @@ f.addEventListener('submit', async e => {
     languages: v('languages'), socialMedia: v('socialMedia'),
     top3Services: [v('top1'), v('top2'), v('top3')]
   };
-  const totalMB = Object.values(store).flat().reduce((t, x) => t + x.size, 0) / 1048576, MAX_TOTAL = CFG.maxTotalMB || 70;
-  if (totalMB > MAX_TOTAL) { showErr(er, `Your files add up to ${totalMB.toFixed(0)} MB; the limit for one submission is ${MAX_TOTAL} MB. Please use smaller files, for example compressed PDFs.`); return; }
-  const btn = $('#go'); busy(btn, true); $('#goT').textContent = 'Uploading, please wait…';
+  const btn = $('#go'), goT = $('#goT');
+  const FOLDERS = {licence:'Licence', goodStanding:'Good Standing', civilIdCopy:'Civil ID', passportCopy:'Passport', education:'Education', certificates:'Certificates', experience:'Experience', resume:'Resume', patientContacts:'Patient Contacts'};
+  const list = [];
+  for (const k of Object.keys(FOLDERS)) store[k].forEach(x => list.push({folder: FOLDERS[k], file: x}));
+  const batch = new Date().toISOString().slice(0, 10);          // same folder date for every file and the answers
+  const fail = msg => { busy(btn, false); goT.textContent = 'Submit onboarding form'; showErr(er, msg); };
+  if (!FLOWS.upload || !/^https:\/\//.test(FLOWS.upload) || !/^https:\/\//.test(FLOWS.submit || '')) { fail(CFG_MSG); return; }
+  busy(btn, true);
+  /* 1) upload the files one at a time */
+  for (let n = 0; n < list.length; n++) {
+    const it = list[n];
+    if (it.file.uploaded) continue;
+    goT.textContent = `Uploading file ${n + 1} of ${list.length}…`;
+    let ok = false, r = null;
+    for (let attempt = 0; attempt < 3 && !ok; attempt++) {
+      try {
+        r = await post(FLOWS.upload, {token, batch, fullNameEn: data.fullNameEn, folder: it.folder, name: it.file.name, content: await toB64(it.file)});
+        ok = r.status === 200;
+        if (r.status === 401) break;
+      } catch (_) { await wait(1500); }
+    }
+    if (r && r.status === 401) { fail('Your verification has ended. Open the link again and verify your email with a new code. Your answers on this page will be lost if you close it.'); return; }
+    if (!ok) { fail(`"${it.file.name}" could not be uploaded. Please check your connection and press Submit again — files already uploaded will not be sent twice. Your answers are still here.`); return; }
+    it.file.uploaded = true;
+  }
+  /* 2) send the answers */
+  goT.textContent = 'Saving your answers…';
   let res;
   try {
-    const FOLDERS = {licence:'Licence', goodStanding:'Good Standing', civilIdCopy:'Civil ID', passportCopy:'Passport', education:'Education', certificates:'Certificates', experience:'Experience', resume:'Resume', patientContacts:'Patient Contacts'};
-    const files = [];
-    for (const k of Object.keys(FOLDERS)) (await pack(k)).forEach(x => files.push({folder: FOLDERS[k], ...x}));
-    const body = {token, ...data, top3Services: data.top3Services.filter(Boolean).join('; '), files};
-    res = await post(FLOWS.submit, body);
-  } catch (err) {
-    busy(btn, false); $('#goT').textContent = 'Submit onboarding form';
-    showErr(er, err.message === 'not-configured' ? CFG_MSG : NET_MSG + ' Your answers are still here.');
-    return;
-  }
+    const files = list.map(x => ({folder: x.folder, name: x.file.name, size: x.file.size}));
+    res = await post(FLOWS.submit, {token, batch, ...data, top3Services: data.top3Services.filter(Boolean).join('; '), files});
+  } catch (err) { fail(NET_MSG + ' Your answers are still here.'); return; }
   busy(btn, false); $('#goT').textContent = 'Submit onboarding form';
   const j = res.json || {};
   if (res.status === 200 && j.ok !== false) { showDone(data, j.reference || ''); return; }

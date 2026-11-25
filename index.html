@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261117zf">
+<link rel="stylesheet" href="style.css?v=20261125b">
 </head>
 <body>
 <header class="cover hdr" id="hdr">
@@ -97,7 +97,7 @@
     <div class="lbl">Official medical licence copy <span class="opt">(optional)</span></div>
     <div class="drop"><input type="file" id="licence" accept=".pdf,.doc,.docx,image/*" aria-label="Upload medical licence">
      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
-     <strong>Upload file</strong><small>1 file · up to 10 MB · Word, PDF or image</small></div>
+     <strong>Upload file</strong><small>1 file · up to 20 MB · Word, PDF or image</small></div>
     <ul class="files"></ul><div class="msg"></div>
    </div>
    <div class="q" data-req data-file="goodStanding" data-max="2" data-types="word,pdf,image" data-msg="Please upload your Certificate of Good Standing.">
@@ -105,7 +105,7 @@
     <p class="hint">Issued by the Ministry of Health (MOH) or the Kuwait Medical Association (KMA).</p>
     <div class="drop"><input type="file" id="goodStanding" multiple accept=".pdf,.doc,.docx,image/*" aria-label="Upload Certificate of Good Standing">
      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
-     <strong>Upload files</strong><small>Up to 2 files · 10 MB each · Word, PDF or image</small></div>
+     <strong>Upload files</strong><small>Up to 2 files · 20 MB each · Word, PDF or image</small></div>
     <ul class="files"></ul><div class="msg">Please upload your Certificate of Good Standing.</div>
    </div>
    <div class="pair">
@@ -128,7 +128,7 @@
     <p class="hint">Front and back (not for overseas doctors).</p>
     <div class="drop"><input type="file" id="civilIdCopy" multiple accept=".pdf,image/*" aria-label="Upload civil id copy">
      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
-     <strong>Upload files</strong><small>Up to 2 files · 10 MB each · PDF or photo</small></div>
+     <strong>Upload files</strong><small>Up to 2 files · 20 MB each · PDF or photo</small></div>
     <label class="cam"><input type="file" accept="image/*" capture="environment" aria-label="Take a photo of your civil id copy"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg><span>Take photo</span></label>
     <ul class="files"></ul><div class="msg">Please upload a clear copy of your Civil ID.</div>
    </div>
@@ -137,7 +137,7 @@
     <p class="hint">The photo page of your passport.</p>
     <div class="drop"><input type="file" id="passportCopy" multiple accept=".pdf,image/*" aria-label="Upload passport copy">
      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
-     <strong>Upload files</strong><small>Up to 2 files · 10 MB each · PDF or photo</small></div>
+     <strong>Upload files</strong><small>Up to 2 files · 20 MB each · PDF or photo</small></div>
     <label class="cam"><input type="file" accept="image/*" capture="environment" aria-label="Take a photo of your passport copy"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg><span>Take photo</span></label>
     <ul class="files"></ul><div class="msg">Please upload a copy of your passport photo page.</div>
    </div>
@@ -164,14 +164,14 @@
     <p class="hint">Degree certificates, starting from and including your Bachelor's degree.</p>
     <div class="drop"><input type="file" id="education" multiple accept=".pdf,.doc,.docx,image/*" aria-label="Upload Educational documents">
      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
-     <strong>Upload files</strong><small>Up to 10 files · 10 MB each · Word, PDF or image</small></div>
+     <strong>Upload files</strong><small>Up to 10 files · 20 MB each · Word, PDF or image</small></div>
     <ul class="files"></ul><div class="msg">Please upload your educational documents.</div>
    </div>
    <div class="q" data-req data-file="certificates" data-max="10" data-types="any" data-msg="Please upload at least one certificate.">
     <div class="lbl">Certificates and board certificates<span class="req">*</span></div>
     <div class="drop"><input type="file" id="certificates" multiple aria-label="Upload certificates">
      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
-     <strong>Upload files</strong><small>Up to 10 files · 10 MB each · Word, Excel, PPT, PDF, image, video, audio</small></div>
+     <strong>Upload files</strong><small>Up to 10 files · 20 MB each · Word, Excel, PPT, PDF, image, video, audio</small></div>
     <ul class="files"></ul><div class="msg">Please upload at least one certificate.</div>
    </div>
    <div class="q" data-req data-file="experience" data-max="10" data-types="word,pdf,image" data-msg="Please upload at least one experience letter.">
@@ -179,7 +179,7 @@
     <p class="hint">Letters from your previous employers confirming your positions and dates.</p>
     <div class="drop"><input type="file" id="experience" multiple accept=".pdf,.doc,.docx,image/*" aria-label="Upload Experience letters">
      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
-     <strong>Upload files</strong><small>Up to 10 files · 10 MB each · Word, PDF or image</small></div>
+     <strong>Upload files</strong><small>Up to 10 files · 20 MB each · Word, PDF or image</small></div>
     <ul class="files"></ul><div class="msg">Please upload at least one experience letter.</div>
    </div>
    <div class="q" data-req data-file="resume" data-max="1" data-types="word,pdf" data-msg="Please upload your resume (CV).">
@@ -187,7 +187,7 @@
     <p class="hint">Your latest curriculum vitae, including work history and current position.</p>
     <div class="drop"><input type="file" id="resume" accept=".pdf,.doc,.docx" aria-label="Upload resume or CV">
      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
-     <strong>Upload file</strong><small>1 file · up to 10 MB · Word or PDF</small></div>
+     <strong>Upload file</strong><small>1 file · up to 20 MB · Word or PDF</small></div>
     <ul class="files"></ul><div class="msg">Please upload your resume (CV).</div>
    </div>
   </div>
@@ -240,7 +240,7 @@
     <p class="hint">Upload an Excel/CSV file with contact numbers if you wish to notify previous patients.</p>
     <div class="drop"><input type="file" id="patientContacts" multiple accept=".xlsx,.xls,.csv,.doc,.docx,.pdf,.ppt,.pptx,image/*" aria-label="Upload patient contacts">
      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
-     <strong>Upload files</strong><small>Up to 5 files · 10 MB each</small></div>
+     <strong>Upload files</strong><small>Up to 5 files · 20 MB each</small></div>
     <ul class="files"></ul><div class="msg"></div>
    </div>
   </div>
@@ -278,8 +278,8 @@
  <span><b>Need help?</b><small>hr@kuwaithospital.com.kw</small></span>
 </a>
 <footer>Kuwait Hospital · مستشفى الكويت</footer>
-<script src="config.js?v=20261117zf"></script>
-<script src="app.js?v=20261117zf"></script>
-<script src="header.js?v=20261117zf"></script>
+<script src="config.js?v=20261125b"></script>
+<script src="app.js?v=20261125b"></script>
+<script src="header.js?v=20261125b"></script>
 </body>
 </html>
