@@ -214,9 +214,9 @@ f.addEventListener('submit', async e => {
   const v = n => (f.elements[n].value || '').trim();
   const data = {
     fullNameEn: v('fullNameEn'), fullNameAr: v('fullNameAr'), specialty: v('specialty'),
-    designation: f.querySelector('input[name=designation]:checked').value,
-    yearsExperience: +v('yearsExperience'), qualifications: v('qualifications'),
-    keyServices: v('keyServices'), symptoms: v('symptoms'), minPatientAge: +v('minPatientAge'),
+    designation: (f.querySelector('input[name=designation]:checked') || {}).value || '',
+    yearsExperience: v('yearsExperience') === '' ? null : +v('yearsExperience'), qualifications: v('qualifications'),
+    keyServices: v('keyServices'), symptoms: v('symptoms'), minPatientAge: v('minPatientAge') === '' ? null : +v('minPatientAge'),
     civilId: v('civilId'), passportNumber: v('passportNumber').toUpperCase(),
     languages: v('languages'), socialMedia: v('socialMedia'),
     top3Services: [v('top1'), v('top2'), v('top3')]

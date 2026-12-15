@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261125b">
+<link rel="stylesheet" href="style.css?v=20261215a">
 </head>
 <body>
 <header class="cover hdr" id="hdr">
@@ -62,7 +62,7 @@
  </div>
 
  <form id="f" novalidate>
- <div class="prog"><div class="row"><span>Required fields completed</span><span id="pct">0 of 0</span></div><div class="bar"><i id="pbar"></i></div></div>
+ <div class="prog" hidden><div class="row"><span>Required fields completed</span><span id="pct">0 of 0</span></div><div class="bar"><i id="pbar"></i></div></div>
 
  <section class="card">
   <div class="sh"><b>1</b><h2>Professional identification<small>Who you are and your licence</small></h2></div>
@@ -72,18 +72,18 @@
     <input type="text" id="nameEn" name="fullNameEn" autocomplete="name" placeholder="e.g. Dr. Ahmed Al-Sabah">
     <div class="msg">Please enter your full name in English.</div>
    </div>
-   <div class="q" data-req>
-    <label for="nameAr">Full name (Arabic)<span class="req">*</span></label>
+   <div class="q">
+    <label for="nameAr">Full name (Arabic) <span class="opt">(optional)</span></label>
     <input type="text" id="nameAr" name="fullNameAr" lang="ar" dir="rtl" placeholder="الاسم الكامل باللغة العربية">
     <div class="msg">Please enter your full name in Arabic.</div>
    </div>
-   <div class="q" data-req>
-    <label for="spec">Primary specialty and subspecialty<span class="req">*</span></label>
+   <div class="q">
+    <label for="spec">Primary specialty and subspecialty <span class="opt">(optional)</span></label>
     <input type="text" id="spec" name="specialty" placeholder="e.g. Cardiology – Interventional Cardiology">
     <div class="msg">Please enter your specialty.</div>
    </div>
-   <div class="q" data-req data-radio="designation">
-    <div class="lbl" id="desL">Professional designation<span class="req">*</span></div>
+   <div class="q" data-radio="designation">
+    <div class="lbl" id="desL">Professional designation <span class="opt">(optional)</span></div>
     <div class="pills" role="radiogroup" aria-labelledby="desL">
      <label><input type="radio" name="designation" value="Consultant"><span>Consultant</span></label>
      <label><input type="radio" name="designation" value="Senior Specialist"><span>Senior Specialist</span></label>
@@ -100,8 +100,8 @@
      <strong>Upload file</strong><small>1 file · up to 20 MB · Word, PDF or image</small></div>
     <ul class="files"></ul><div class="msg"></div>
    </div>
-   <div class="q" data-req data-file="goodStanding" data-max="2" data-types="word,pdf,image" data-msg="Please upload your Certificate of Good Standing.">
-    <div class="lbl">Certificate of Good Standing<span class="req">*</span></div>
+   <div class="q" data-file="goodStanding" data-max="2" data-types="word,pdf,image" data-msg="Please upload your Certificate of Good Standing.">
+    <div class="lbl">Certificate of Good Standing <span class="opt">(optional)</span></div>
     <p class="hint">Issued by the Ministry of Health (MOH) or the Kuwait Medical Association (KMA).</p>
     <div class="drop"><input type="file" id="goodStanding" multiple accept=".pdf,.doc,.docx,image/*" aria-label="Upload Certificate of Good Standing">
      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
@@ -115,8 +115,8 @@
     <input type="text" id="civilId" name="civilId" inputmode="numeric" maxlength="12" autocomplete="off" placeholder="12-digit Civil ID number">
     <div class="msg">Civil ID number must be exactly 12 digits.</div>
    </div>
-   <div class="q" data-req data-pattern="^[A-Za-z0-9]{5,15}$">
-    <label for="passportNo">Passport number<span class="req">*</span></label>
+   <div class="q" data-pattern="^[A-Za-z0-9]{5,15}$">
+    <label for="passportNo">Passport number <span class="opt">(optional)</span></label>
     <p class="hint">As shown on your passport photo page.</p>
     <input type="text" id="passportNo" name="passportNumber" maxlength="15" autocomplete="off" placeholder="e.g. A12345678">
     <div class="msg">Use letters and numbers only (5–15).</div>
@@ -132,8 +132,8 @@
     <label class="cam"><input type="file" accept="image/*" capture="environment" aria-label="Take a photo of your civil id copy"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg><span>Take photo</span></label>
     <ul class="files"></ul><div class="msg">Please upload a clear copy of your Civil ID.</div>
    </div>
-   <div class="q" data-req data-file="passportCopy" data-max="2" data-types="pdf,image" data-msg="Please upload a copy of your passport photo page.">
-    <div class="lbl">Passport copy<span class="req">*</span></div>
+   <div class="q" data-file="passportCopy" data-max="2" data-types="pdf,image" data-msg="Please upload a copy of your passport photo page.">
+    <div class="lbl">Passport copy <span class="opt">(optional)</span></div>
     <p class="hint">The photo page of your passport.</p>
     <div class="drop"><input type="file" id="passportCopy" multiple accept=".pdf,image/*" aria-label="Upload passport copy">
      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
@@ -148,42 +148,42 @@
  <section class="card">
   <div class="sh"><b>2</b><h2>Qualifications and experience<small>Your training and certificates</small></h2></div>
   <div class="body">
-   <div class="q" data-req data-num>
-    <label for="years">Total years of experience<span class="req">*</span></label>
+   <div class="q" data-num>
+    <label for="years">Total years of experience <span class="opt">(optional)</span></label>
     <input type="number" id="years" name="yearsExperience" min="0" max="70" step="1" inputmode="numeric" placeholder="e.g. 12" style="max-width:200px">
     <div class="msg">The value must be a number.</div>
    </div>
-   <div class="q" data-req>
-    <label for="qual">Qualifications list<span class="req">*</span></label>
+   <div class="q">
+    <label for="qual">Qualifications list <span class="opt">(optional)</span></label>
     <p class="hint">List your degrees, board certifications, and fellowships starting from and including your Bachelor's degree.</p>
     <textarea id="qual" name="qualifications" placeholder="MBBS – Kuwait University, 2008&#10;Arab Board of Internal Medicine, 2014&#10;Fellowship in Cardiology – …"></textarea>
     <div class="msg">Please list your qualifications.</div>
    </div>
-   <div class="q" data-req data-file="education" data-max="10" data-types="word,pdf,image" data-msg="Please upload your educational documents.">
-    <div class="lbl">Educational documents<span class="req">*</span></div>
+   <div class="q" data-file="education" data-max="10" data-types="word,pdf,image" data-msg="Please upload your educational documents.">
+    <div class="lbl">Educational documents <span class="opt">(optional)</span></div>
     <p class="hint">Degree certificates, starting from and including your Bachelor's degree.</p>
     <div class="drop"><input type="file" id="education" multiple accept=".pdf,.doc,.docx,image/*" aria-label="Upload Educational documents">
      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
      <strong>Upload files</strong><small>Up to 10 files · 20 MB each · Word, PDF or image</small></div>
     <ul class="files"></ul><div class="msg">Please upload your educational documents.</div>
    </div>
-   <div class="q" data-req data-file="certificates" data-max="10" data-types="any" data-msg="Please upload at least one certificate.">
-    <div class="lbl">Certificates and board certificates<span class="req">*</span></div>
+   <div class="q" data-file="certificates" data-max="10" data-types="any" data-msg="Please upload at least one certificate.">
+    <div class="lbl">Certificates and board certificates <span class="opt">(optional)</span></div>
     <div class="drop"><input type="file" id="certificates" multiple aria-label="Upload certificates">
      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
      <strong>Upload files</strong><small>Up to 10 files · 20 MB each · Word, Excel, PPT, PDF, image, video, audio</small></div>
     <ul class="files"></ul><div class="msg">Please upload at least one certificate.</div>
    </div>
-   <div class="q" data-req data-file="experience" data-max="10" data-types="word,pdf,image" data-msg="Please upload at least one experience letter.">
-    <div class="lbl">Experience letters<span class="req">*</span></div>
+   <div class="q" data-file="experience" data-max="10" data-types="word,pdf,image" data-msg="Please upload at least one experience letter.">
+    <div class="lbl">Experience letters <span class="opt">(optional)</span></div>
     <p class="hint">Letters from your previous employers confirming your positions and dates.</p>
     <div class="drop"><input type="file" id="experience" multiple accept=".pdf,.doc,.docx,image/*" aria-label="Upload Experience letters">
      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
      <strong>Upload files</strong><small>Up to 10 files · 20 MB each · Word, PDF or image</small></div>
     <ul class="files"></ul><div class="msg">Please upload at least one experience letter.</div>
    </div>
-   <div class="q" data-req data-file="resume" data-max="1" data-types="word,pdf" data-msg="Please upload your resume (CV).">
-    <div class="lbl">Resume / CV<span class="req">*</span></div>
+   <div class="q" data-file="resume" data-max="1" data-types="word,pdf" data-msg="Please upload your resume (CV).">
+    <div class="lbl">Resume / CV <span class="opt">(optional)</span></div>
     <p class="hint">Your latest curriculum vitae, including work history and current position.</p>
     <div class="drop"><input type="file" id="resume" accept=".pdf,.doc,.docx" aria-label="Upload resume or CV">
      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
@@ -196,26 +196,26 @@
  <section class="card">
   <div class="sh"><b>3</b><h2>Marketing, profile and social media<small>How we introduce you to patients</small></h2></div>
   <div class="body">
-   <div class="q" data-req>
-    <label for="svc">Key services to highlight<span class="req">*</span></label>
+   <div class="q">
+    <label for="svc">Key services to highlight <span class="opt">(optional)</span></label>
     <p class="hint">Services you want featured on your Know Your Doctor posts, hospital screens, flyers, and website profile.</p>
     <textarea id="svc" name="keyServices"></textarea>
     <div class="msg">Please list the services to highlight.</div>
    </div>
-   <div class="q" data-req>
-    <label for="sym">Symptoms treated<span class="req">*</span></label>
+   <div class="q">
+    <label for="sym">Symptoms treated <span class="opt">(optional)</span></label>
     <p class="hint">List key medical symptoms or conditions you treat to improve website search visibility.</p>
     <textarea id="sym" name="symptoms"></textarea>
     <div class="msg">Please list the symptoms or conditions you treat.</div>
    </div>
-   <div class="q" data-req data-num>
-    <label for="minAge">Minimum patient age<span class="req">*</span></label>
+   <div class="q" data-num>
+    <label for="minAge">Minimum patient age <span class="opt">(optional)</span></label>
     <p class="hint">The youngest patient age you see, in years. Enter 0 if you see all ages. Used by the Call Centre when booking appointments.</p>
     <div style="display:flex;align-items:center;gap:10px"><input type="number" id="minAge" name="minPatientAge" min="0" max="120" step="1" inputmode="numeric" placeholder="e.g. 14" style="max-width:200px"><span style="color:var(--muted)">years</span></div>
     <div class="msg">The value must be a number (0 for all ages).</div>
    </div>
-   <div class="q" data-req>
-    <label for="lang">Languages spoken<span class="req">*</span></label>
+   <div class="q">
+    <label for="lang">Languages spoken <span class="opt">(optional)</span></label>
     <p class="hint">Languages you are fluent in to assist international patients.</p>
     <input type="text" id="lang" name="languages" placeholder="e.g. Arabic, English, Hindi">
     <div class="msg">Please list the languages you speak.</div>
@@ -225,8 +225,8 @@
     <p class="hint">Add your social media handles (Instagram, TikTok, Twitter).</p>
     <input type="text" id="soc" name="socialMedia" placeholder="Instagram @dr.name · TikTok @dr.name">
    </div>
-   <div class="q" data-req data-three>
-    <div class="lbl">Top 3 services<span class="req">*</span></div>
+   <div class="q" data-three>
+    <div class="lbl">Top 3 services <span class="opt">(optional)</span></div>
     <p class="hint">Three core services to highlight in your broadcast announcement artwork.</p>
     <div class="three">
      <div><em>Service 1</em><input type="text" name="top1" aria-label="Top service 1"></div>
@@ -278,8 +278,8 @@
  <span><b>Need help?</b><small>hr@kuwaithospital.com.kw</small></span>
 </a>
 <footer>Kuwait Hospital · مستشفى الكويت</footer>
-<script src="config.js?v=20261125b"></script>
-<script src="app.js?v=20261125b"></script>
-<script src="header.js?v=20261125b"></script>
+<script src="config.js?v=20261215a"></script>
+<script src="app.js?v=20261215a"></script>
+<script src="header.js?v=20261215a"></script>
 </body>
 </html>
