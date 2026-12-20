@@ -95,12 +95,21 @@ async function ensureIds() {
 }
 $('#qDocs').href = `https://${SP.host}${SP.sitePath}/${encodeURIComponent(SP.documents || 'Onboard Physician Documents')}`;
 
+const JOIN_FIELDS = 'Department,ExpectedJoiningDate,ConfirmedJoiningDate';
+const DESIGNATIONS = ['Consultant', 'Senior Specialist', 'Specialist', 'Registrar', 'GP'];
+const KWT = {timeZone: 'Asia/Kuwait'};
+const fmtJ = v => v ? new Date(v).toLocaleDateString('en-GB', {day:'numeric', month:'short', year:'numeric', ...KWT}) : '';
+const toInp = v => v ? new Date(v).toLocaleDateString('en-CA', KWT) : '';
+const fromInp = v => v ? v + 'T12:00:00Z' : null;
 async function loadSubs() {
   subs = {};
   if (!subId) return;
-  let url = `/sites/${siteId}/lists/${subId}/items?$expand=fields($select=Title,FullNameEn,Specialty,Designation,Reference,SubmittedOn,ReviewStatus,DocumentsFolder)&$top=500`;
+  const base = 'Title,FullNameEn,Specialty,Designation,Reference,SubmittedOn,ReviewStatus,DocumentsFolder';
+  let url = `/sites/${siteId}/lists/${subId}/items?$expand=fields($select=${base},${JOIN_FIELDS})&$top=500`;
   while (url) {
-    const r = await graph(url);
+    let r;
+    try { r = await graph(url); }
+    catch (e) { if (e.status !== 400 || !url.includes(JOIN_FIELDS)) throw e; url = url.replace(',' + JOIN_FIELDS, ''); continue; }
     (r.value || []).forEach(i => { const e = (i.fields.Title || '').toLowerCase(); if (e) subs[e] = i; });
     url = r['@odata.nextLink'] ? r['@odata.nextLink'].replace(GRAPH, '') : '';
   }
@@ -134,6 +143,12 @@ async function load() {
   }
 }
 
+function joinCell(sub) {
+  const f = sub ? sub.fields : {};
+  if (f.ConfirmedJoiningDate) return `<span class="jc" title="Confirmed joining date">${fmtJ(f.ConfirmedJoiningDate)}</span>`;
+  if (f.ExpectedJoiningDate) return `<span class="je" title="Expected joining date">Exp. ${fmtJ(f.ExpectedJoiningDate)}</span>`;
+  return '<span class="jn0">—</span>';
+}
 function render() {
   const q = $('#search').value.trim().toLowerCase();
   const st = new Map(items.map(i => [i.id, stateOf(i)]));
@@ -150,13 +165,28 @@ function render() {
     const ref = (sub && sub.fields.Reference) || f.Reference;
     const canEdit = role !== 'Viewer';
     const act = (canEdit && s2 !== 'Submitted' ? `<button class="rm" style="color:var(--accent)" type="button" data-id="${esc(i.id)}" title="Resend invitation" aria-label="Resend invite to ${esc(f.Email)}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 4v5h-5"/></svg><span>Resend</span></button>` : '')
-      + (canEdit ? `<button class="rm del" type="button" data-del="${esc(i.id)}" title="Delete" aria-label="Delete ${esc(f.Title)}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M6 7l1 13h10l1-13"/><path d="M9 7V4h6v3"/></svg><span>Delete</span></button>` : '');
-    return `<tr data-row="${esc(i.id)}" class="${i.id === selId ? 'sel' : ''}"><td data-l="Doctor" title="${esc(f.Title)}">${esc(f.Title)}</td><td data-l="Email" title="${esc(f.Email)}">${esc(f.Email)}</td><td data-l="Registered">${fmtD(i.createdDateTime)}</td><td data-l="Status"><span class="stw"><span class="st ${s2}">${LABEL[s2]}</span>${ref ? `<small title="${esc(ref)}">${esc(ref)}</small>` : ''}</span></td><td data-l="">${act}</td></tr>`;
-  }).join('') || `<tr><td colspan="5" style="color:var(--muted)">${items.length ? 'No match.' : 'No doctors registered yet.'}</td></tr>`;
+      + (canEdit && s2 !== 'Submitted' ? `<button class="rm del" type="button" data-del="${esc(i.id)}" title="Delete" aria-label="Delete ${esc(f.Title)}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M6 7l1 13h10l1-13"/><path d="M9 7V4h6v3"/></svg><span>Delete</span></button>` : '');
+    return `<tr data-row="${esc(i.id)}" class="${i.id === selId ? 'sel' : ''}"><td data-l="Doctor" title="${esc(f.Title)}">${esc(f.Title)}</td><td data-l="Email" title="${esc(f.Email)}">${esc(f.Email)}</td><td data-l="Registered">${fmtD(i.createdDateTime)}</td><td data-l="Joining" class="jn">${joinCell(sub)}</td><td data-l="Status"><span class="stw"><span class="st ${s2}">${LABEL[s2]}</span>${ref ? `<small title="${esc(ref)}">${esc(ref)}</small>` : ''}</span></td><td data-l="">${act}</td></tr>`;
+  }).join('') || `<tr><td colspan="6" style="color:var(--muted)">${items.length ? 'No match.' : 'No doctors registered yet.'}</td></tr>`;
   details();
 }
 
 const fmtDT = s => s ? new Date(s).toLocaleString('en-GB', {day:'numeric', month:'short', year:'numeric', hour:'numeric', minute:'2-digit', hour12:true, timeZone:'Asia/Kuwait'}) : '';
+function joinForm(sf) {
+  const depts = [...new Set(Object.values(subs).map(x => x.fields.Department).filter(Boolean))].sort();
+  const des = DESIGNATIONS.includes(sf.Designation) || !sf.Designation ? DESIGNATIONS : [sf.Designation, ...DESIGNATIONS];
+  return `<details class="jf"${editOpen ? ' open' : ''}><summary>Edit joining details</summary>
+   <form id="jForm" novalidate>
+    <label>Expected joining date<input type="date" name="ExpectedJoiningDate" value="${toInp(sf.ExpectedJoiningDate)}"></label>
+    <label>Confirmed joining date<input type="date" name="ConfirmedJoiningDate" value="${toInp(sf.ConfirmedJoiningDate)}"></label>
+    <label>Department<input type="text" name="Department" list="deptList" value="${esc(sf.Department || '')}" placeholder="e.g. Cardiology"></label>
+    <datalist id="deptList">${depts.map(d => `<option value="${esc(d)}">`).join('')}</datalist>
+    <label>Designation<select name="Designation"><option value="">—</option>${des.map(d => `<option${d === sf.Designation ? ' selected' : ''}>${esc(d)}</option>`).join('')}</select></label>
+    <button class="btn" type="submit" id="jSave"><span class="spin"></span><span>Save joining details</span></button>
+    <div class="jmsg" id="jMsg" role="status"></div>
+   </form></details>`;
+}
+let editOpen = false;
 function details() {
   const box = $('#det'), i = items.find(x => x.id === selId);
   if (!i) { box.innerHTML = '<h3>Doctor details</h3><p class="empty">Click a doctor in the list to see their progress and documents.</p>'; return; }
@@ -174,7 +204,8 @@ function details() {
     ${step(s2 === 'Verified' || s2 === 'Submitted', 'Email verified', '')}
     ${step(!!sub, 'Form submitted', fmtDT(sf.SubmittedOn))}
    </ul>
-   ${sub ? `<div class="kv"><span>Reference</span><b>${esc(sf.Reference || '—')}</b><span>Specialty</span><b>${esc(sf.Specialty || '—')}</b><span>Designation</span><b>${esc(sf.Designation || '—')}</b><span>Review</span><b><span class="st">${esc(rv)}</span></b></div>
+   ${sub ? `<div class="kv"><span>Reference</span><b>${esc(sf.Reference || '—')}</b><span>Specialty</span><b>${esc(sf.Specialty || '—')}</b><span>Designation</span><b>${esc(sf.Designation || '—')}</b><span>Department</span><b>${esc(sf.Department || '—')}</b><span>Expected joining</span><b>${esc(fmtJ(sf.ExpectedJoiningDate) || '—')}</b><span>Confirmed joining</span><b>${esc(fmtJ(sf.ConfirmedJoiningDate) || '—')}</b><span>Review</span><b><span class="st">${esc(rv)}</span></b></div>
+   ${role !== 'Viewer' ? joinForm(sf) : ''}
    ${folder ? `<a class="btn" href="${esc(folder)}" target="_blank" rel="noopener">Open documents folder</a>` : ''}
    ${next && role !== 'Viewer' ? `<button class="btn ghost" type="button" id="rvBtn" data-next="${next}">Mark as ${next.toLowerCase()}</button>` : ''}`
    : `<p class="empty">${s2 === 'Late' ? 'No reply for more than 48 hours. You can resend the invitation from the list.' : 'The doctor has not submitted the form yet.'}</p>`}`;
@@ -182,7 +213,7 @@ function details() {
 $('#invRows').addEventListener('click', e => {
   if (e.target.closest('[data-id],[data-del]')) return;
   const tr = e.target.closest('tr[data-row]'); if (!tr) return;
-  selId = tr.dataset.row; $$('#invRows tr').forEach(r => r.classList.toggle('sel', r === tr)); details();
+  editOpen = false; selId = tr.dataset.row; $$('#invRows tr').forEach(r => r.classList.toggle('sel', r === tr)); details();
 });
 $('#flt').addEventListener('click', e => {
   const b = e.target.closest('button[data-f]'); if (!b) return;
@@ -197,6 +228,31 @@ $('#det').addEventListener('click', async e => {
     await graph(`/sites/${siteId}/lists/${subId}/items/${sub.id}/fields`, {method: 'PATCH', body: JSON.stringify({ReviewStatus: b.dataset.next})});
     sub.fields.ReviewStatus = b.dataset.next; details();
   } catch (x) { busy(b, false); b.textContent = 'Could not update: ' + x.message; }
+});
+$('#det').addEventListener('toggle', e => { if (e.target.matches('details.jf')) editOpen = e.target.open; }, true);
+$('#det').addEventListener('submit', async e => {
+  if (e.target.id !== 'jForm') return;
+  e.preventDefault();
+  const i = items.find(x => x.id === selId), sub = i && subs[(i.fields.Email || '').toLowerCase()]; if (!sub) return;
+  const fm = e.target, b = $('#jSave'), msg = $('#jMsg');
+  const body = {
+    ExpectedJoiningDate: fromInp(fm.ExpectedJoiningDate.value),
+    ConfirmedJoiningDate: fromInp(fm.ConfirmedJoiningDate.value),
+    Department: fm.Department.value.trim(),
+    Designation: fm.Designation.value
+  };
+  busy(b, true); msg.className = 'jmsg'; msg.textContent = '';
+  try {
+    await graph(`/sites/${siteId}/lists/${subId}/items/${sub.id}/fields`, {method: 'PATCH', body: JSON.stringify(body)});
+    Object.assign(sub.fields, body);
+    render();
+    const m2 = $('#jMsg'); if (m2) { m2.className = 'jmsg ok'; m2.textContent = 'Saved.'; }
+  } catch (x) {
+    busy(b, false); msg.className = 'jmsg err';
+    msg.textContent = x.status === 403 || x.status === 401 ? 'You can view these details but not change them. Ask IT for edit access.'
+      : /not recognized|does not exist|Field/i.test(x.message) ? 'The joining columns are not set up in SharePoint yet. Please tell IT.'
+      : 'Could not save: ' + x.message;
+  }
 });
 $('#search').addEventListener('input', render);
 $('#refresh').addEventListener('click', load);
@@ -281,10 +337,10 @@ function xlsx(head, rows) {
   ]);
 }
 $('#xlsBtn').addEventListener('click', () => {
-  const head = ['Doctor', 'Email', 'Registered', 'Status', 'Reference', 'Specialty', 'Designation', 'Submitted on', 'Review status'];
+  const head = ['Doctor', 'Email', 'Registered', 'Status', 'Reference', 'Specialty', 'Designation', 'Department', 'Expected joining date', 'Confirmed joining date', 'Submitted on', 'Review status'];
   const rows = shown.map(i => {
     const f = i.fields, sub = subs[(f.Email || '').toLowerCase()], sf = sub ? sub.fields : {};
-    return [f.Title, f.Email, fmtD(i.createdDateTime), LABEL[stateOf(i)], sf.Reference || f.Reference || '', sf.Specialty || '', sf.Designation || '', sf.SubmittedOn ? fmtDT(sf.SubmittedOn) : '', sf.ReviewStatus || (sub ? 'New' : '')];
+    return [f.Title, f.Email, fmtD(i.createdDateTime), LABEL[stateOf(i)], sf.Reference || f.Reference || '', sf.Specialty || '', sf.Designation || '', sf.Department || '', fmtJ(sf.ExpectedJoiningDate), fmtJ(sf.ConfirmedJoiningDate), sf.SubmittedOn ? fmtDT(sf.SubmittedOn) : '', sf.ReviewStatus || (sub ? 'New' : '')];
   });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(xlsx(head, rows));
