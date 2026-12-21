@@ -30,7 +30,7 @@ const app = new msal.PublicClientApplication({
   cache: {cacheLocation: 'sessionStorage'}
 });
 
-let shown = [];
+let shown = [], subWeb = '';
 let account = null, siteId = '', listId = '', subId = '', items = [], subs = {}, role = '', filt = 'All', selId = '';
 const DAY = 864e5;
 
@@ -89,12 +89,16 @@ async function ensureIds() {
   if (!subId && SP.submissions) {
     try {
       const r = await graph(`/sites/${siteId}/lists?$filter=displayName eq '${SP.submissions.replace(/'/g, "''")}'&$select=id,displayName,webUrl`);
-      if (r.value && r.value.length) { subId = r.value[0].id; $('#qSub').href = r.value[0].webUrl; }
+      if (r.value && r.value.length) { subId = r.value[0].id; subWeb = r.value[0].webUrl; $('#qSub').href = subWeb; }
     } catch (_) { /* no access to submissions: panels still work without details */ }
   }
 }
 $('#qDocs').href = `https://${SP.host}${SP.sitePath}/${encodeURIComponent(SP.documents || 'Onboard Physician Documents')}`;
 
+let invJoin = true;
+const JKEYS = ['ExpectedJoiningDate', 'ConfirmedJoiningDate', 'Department', 'Designation'];
+/* joining details: entered on the invite row (works before the doctor submits); the submission row is the fallback */
+const jv = (i, k) => { const s = subs[(i.fields.Email || '').toLowerCase()]; return (invJoin && i.fields[k]) || (s && s.fields[k]) || ''; };
 const JOIN_FIELDS = 'Department,ExpectedJoiningDate,ConfirmedJoiningDate';
 const DESIGNATIONS = ['Consultant', 'Senior Specialist', 'Specialist', 'Registrar', 'GP'];
 const KWT = {timeZone: 'Asia/Kuwait'};
@@ -128,14 +132,19 @@ async function load() {
   try {
     await ensureIds();
     items = [];
-    let url = `/sites/${siteId}/lists/${listId}/items?$expand=fields($select=Title,Email,Status,InviteCount,LastInviteSent,Reference)&$top=500`;
+    const IJ = ',' + JOIN_FIELDS + ',Designation';
+    let url = `/sites/${siteId}/lists/${listId}/items?$expand=fields($select=Title,Email,Status,InviteCount,LastInviteSent,Reference${IJ})&$top=500`;
+    invJoin = true;
     while (url) {
-      const r = await graph(url);
+      let r;
+      try { r = await graph(url); }
+      catch (e) { if (e.status !== 400 || !url.includes(IJ)) throw e; url = url.replace(IJ, ''); invJoin = false; continue; }
       items.push(...(r.value || []));
       url = r['@odata.nextLink'] ? r['@odata.nextLink'].replace(GRAPH, '') : '';
     }
     items.sort((a, b) => new Date(b.createdDateTime) - new Date(a.createdDateTime));
     try { await loadSubs(); } catch (_) { subs = {}; }
+    syncJoin();
     L.style.display = 'none';
     render();
   } catch (e) {
@@ -143,8 +152,19 @@ async function load() {
   }
 }
 
-function joinCell(sub) {
-  const f = sub ? sub.fields : {};
+function syncJoin() {
+  if (role === 'Viewer' || !invJoin || !subId) return;
+  items.forEach(i => {
+    const sub = subs[(i.fields.Email || '').toLowerCase()]; if (!sub) return;
+    const body = {};
+    JKEYS.forEach(k => { if (i.fields[k] && !sub.fields[k]) body[k] = i.fields[k]; });
+    if (!Object.keys(body).length) return;
+    graph(`/sites/${siteId}/lists/${subId}/items/${sub.id}/fields`, {method: 'PATCH', body: JSON.stringify(body)})
+      .then(() => Object.assign(sub.fields, body)).catch(() => {});
+  });
+}
+function joinCell(i) {
+  const f = {ConfirmedJoiningDate: jv(i, 'ConfirmedJoiningDate'), ExpectedJoiningDate: jv(i, 'ExpectedJoiningDate')};
   if (f.ConfirmedJoiningDate) return `<span class="jc" title="Confirmed joining date">${fmtJ(f.ConfirmedJoiningDate)}</span>`;
   if (f.ExpectedJoiningDate) return `<span class="je" title="Expected joining date">Exp. ${fmtJ(f.ExpectedJoiningDate)}</span>`;
   return '<span class="jn0">—</span>';
@@ -166,14 +186,15 @@ function render() {
     const canEdit = role !== 'Viewer';
     const act = (canEdit && s2 !== 'Submitted' ? `<button class="rm" style="color:var(--accent)" type="button" data-id="${esc(i.id)}" title="Resend invitation" aria-label="Resend invite to ${esc(f.Email)}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 4v5h-5"/></svg><span>Resend</span></button>` : '')
       + (canEdit && s2 !== 'Submitted' ? `<button class="rm del" type="button" data-del="${esc(i.id)}" title="Delete" aria-label="Delete ${esc(f.Title)}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M6 7l1 13h10l1-13"/><path d="M9 7V4h6v3"/></svg><span>Delete</span></button>` : '');
-    return `<tr data-row="${esc(i.id)}" class="${i.id === selId ? 'sel' : ''}"><td data-l="Doctor" title="${esc(f.Title)}">${esc(f.Title)}</td><td data-l="Email" title="${esc(f.Email)}">${esc(f.Email)}</td><td data-l="Registered">${fmtD(i.createdDateTime)}</td><td data-l="Joining" class="jn">${joinCell(sub)}</td><td data-l="Status"><span class="stw"><span class="st ${s2}">${LABEL[s2]}</span>${ref ? `<small title="${esc(ref)}">${esc(ref)}</small>` : ''}</span></td><td data-l="">${act}</td></tr>`;
+    return `<tr data-row="${esc(i.id)}" class="${i.id === selId ? 'sel' : ''}"><td data-l="Doctor" title="${esc(f.Title)}">${esc(f.Title)}</td><td data-l="Email" title="${esc(f.Email)}">${esc(f.Email)}</td><td data-l="Registered">${fmtD(i.createdDateTime)}</td><td data-l="Joining" class="jn">${joinCell(i)}</td><td data-l="Status"><span class="stw"><span class="st ${s2}">${LABEL[s2]}</span>${ref ? `<small title="${esc(ref)}">${esc(ref)}</small>` : ''}</span></td><td data-l="">${act}</td></tr>`;
   }).join('') || `<tr><td colspan="6" style="color:var(--muted)">${items.length ? 'No match.' : 'No doctors registered yet.'}</td></tr>`;
   details();
 }
 
 const fmtDT = s => s ? new Date(s).toLocaleString('en-GB', {day:'numeric', month:'short', year:'numeric', hour:'numeric', minute:'2-digit', hour12:true, timeZone:'Asia/Kuwait'}) : '';
-function joinForm(sf) {
-  const depts = [...new Set(Object.values(subs).map(x => x.fields.Department).filter(Boolean))].sort();
+function joinForm(i) {
+  const sf = {}; JKEYS.forEach(k => sf[k] = jv(i, k));
+  const depts = [...new Set(items.map(x => jv(x, 'Department')).filter(Boolean))].sort();
   const des = DESIGNATIONS.includes(sf.Designation) || !sf.Designation ? DESIGNATIONS : [sf.Designation, ...DESIGNATIONS];
   return `<details class="jf"${editOpen ? ' open' : ''}><summary>Edit joining details</summary>
    <form id="jForm" novalidate>
@@ -204,11 +225,12 @@ function details() {
     ${step(s2 === 'Verified' || s2 === 'Submitted', 'Email verified', '')}
     ${step(!!sub, 'Form submitted', fmtDT(sf.SubmittedOn))}
    </ul>
-   ${sub ? `<div class="kv"><span>Reference</span><b>${esc(sf.Reference || '—')}</b><span>Specialty</span><b>${esc(sf.Specialty || '—')}</b><span>Designation</span><b>${esc(sf.Designation || '—')}</b><span>Department</span><b>${esc(sf.Department || '—')}</b><span>Expected joining</span><b>${esc(fmtJ(sf.ExpectedJoiningDate) || '—')}</b><span>Confirmed joining</span><b>${esc(fmtJ(sf.ConfirmedJoiningDate) || '—')}</b><span>Review</span><b><span class="st">${esc(rv)}</span></b></div>
-   ${role !== 'Viewer' ? joinForm(sf) : ''}
-   ${folder ? `<a class="btn" href="${esc(folder)}" target="_blank" rel="noopener">Open documents folder</a>` : ''}
-   ${next && role !== 'Viewer' ? `<button class="btn ghost" type="button" id="rvBtn" data-next="${next}">Mark as ${next.toLowerCase()}</button>` : ''}`
-   : `<p class="empty">${s2 === 'Late' ? 'No reply for more than 48 hours. You can resend the invitation from the list.' : 'The doctor has not submitted the form yet.'}</p>`}`;
+   <div class="kv">${sub ? `<span>Reference</span><b>${esc(sf.Reference || '—')}</b><span>Specialty</span><b>${esc(sf.Specialty || '—')}</b>` : ''}<span>Designation</span><b>${esc(jv(i, 'Designation') || '—')}</b><span>Department</span><b>${esc(jv(i, 'Department') || '—')}</b><span>Expected joining</span><b>${esc(fmtJ(jv(i, 'ExpectedJoiningDate')) || '—')}</b><span>Confirmed joining</span><b>${esc(fmtJ(jv(i, 'ConfirmedJoiningDate')) || '—')}</b>${sub ? `<span>Review</span><b><span class="st">${esc(rv)}</span></b>` : ''}</div>
+   ${sub ? '' : `<p class="empty">${s2 === 'Late' ? 'No reply for more than 48 hours. You can resend the invitation from the list.' : 'The doctor has not submitted the form yet.'}</p>`}
+   ${role !== 'Viewer' ? joinForm(i) : ''}
+   ${sub && subWeb ? `<a class="btn" href="${esc(subWeb + '/DispForm.aspx?ID=' + sub.id)}" target="_blank" rel="noopener">Open submission</a>` : ''}
+   ${folder ? `<a class="btn ghost" href="${esc(folder)}" target="_blank" rel="noopener">Open documents folder</a>` : ''}
+   ${sub && next && role !== 'Viewer' ? `<button class="btn ghost" type="button" id="rvBtn" data-next="${next}">Mark as ${next.toLowerCase()}</button>` : ''}`;
 }
 $('#invRows').addEventListener('click', e => {
   if (e.target.closest('[data-id],[data-del]')) return;
@@ -233,7 +255,8 @@ $('#det').addEventListener('toggle', e => { if (e.target.matches('details.jf')) 
 $('#det').addEventListener('submit', async e => {
   if (e.target.id !== 'jForm') return;
   e.preventDefault();
-  const i = items.find(x => x.id === selId), sub = i && subs[(i.fields.Email || '').toLowerCase()]; if (!sub) return;
+  const i = items.find(x => x.id === selId); if (!i) return;
+  const sub = subs[(i.fields.Email || '').toLowerCase()];
   const fm = e.target, b = $('#jSave'), msg = $('#jMsg');
   const body = {
     ExpectedJoiningDate: fromInp(fm.ExpectedJoiningDate.value),
@@ -243,8 +266,12 @@ $('#det').addEventListener('submit', async e => {
   };
   busy(b, true); msg.className = 'jmsg'; msg.textContent = '';
   try {
-    await graph(`/sites/${siteId}/lists/${subId}/items/${sub.id}/fields`, {method: 'PATCH', body: JSON.stringify(body)});
-    Object.assign(sub.fields, body);
+    if (!invJoin && !sub) { const x = new Error('Field'); throw x; }
+    if (invJoin) { await graph(`/sites/${siteId}/lists/${listId}/items/${i.id}/fields`, {method: 'PATCH', body: JSON.stringify(body)}); Object.assign(i.fields, body); }
+    if (sub) {
+      try { await graph(`/sites/${siteId}/lists/${subId}/items/${sub.id}/fields`, {method: 'PATCH', body: JSON.stringify(body)}); Object.assign(sub.fields, body); }
+      catch (x) { if (!invJoin) throw x; }
+    }
     render();
     const m2 = $('#jMsg'); if (m2) { m2.className = 'jmsg ok'; m2.textContent = 'Saved.'; }
   } catch (x) {
@@ -340,7 +367,7 @@ $('#xlsBtn').addEventListener('click', () => {
   const head = ['Doctor', 'Email', 'Registered', 'Status', 'Reference', 'Specialty', 'Designation', 'Department', 'Expected joining date', 'Confirmed joining date', 'Submitted on', 'Review status'];
   const rows = shown.map(i => {
     const f = i.fields, sub = subs[(f.Email || '').toLowerCase()], sf = sub ? sub.fields : {};
-    return [f.Title, f.Email, fmtD(i.createdDateTime), LABEL[stateOf(i)], sf.Reference || f.Reference || '', sf.Specialty || '', sf.Designation || '', sf.Department || '', fmtJ(sf.ExpectedJoiningDate), fmtJ(sf.ConfirmedJoiningDate), sf.SubmittedOn ? fmtDT(sf.SubmittedOn) : '', sf.ReviewStatus || (sub ? 'New' : '')];
+    return [f.Title, f.Email, fmtD(i.createdDateTime), LABEL[stateOf(i)], sf.Reference || f.Reference || '', sf.Specialty || '', jv(i, 'Designation'), jv(i, 'Department'), fmtJ(jv(i, 'ExpectedJoiningDate')), fmtJ(jv(i, 'ConfirmedJoiningDate')), sf.SubmittedOn ? fmtDT(sf.SubmittedOn) : '', sf.ReviewStatus || (sub ? 'New' : '')];
   });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(xlsx(head, rows));
