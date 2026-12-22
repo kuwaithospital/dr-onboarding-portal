@@ -267,7 +267,11 @@ $('#det').addEventListener('submit', async e => {
   busy(b, true); msg.className = 'jmsg'; msg.textContent = '';
   try {
     if (!invJoin && !sub) { const x = new Error('Field'); throw x; }
-    if (invJoin) { await graph(`/sites/${siteId}/lists/${listId}/items/${i.id}/fields`, {method: 'PATCH', body: JSON.stringify(body)}); Object.assign(i.fields, body); }
+    if (invJoin) {
+      try { await graph(`/sites/${siteId}/lists/${listId}/items/${i.id}/fields`, {method: 'PATCH', body: JSON.stringify(body)}); }
+      catch (x) { x.message = '[' + (SP.invitees || 'Onboarding Invitees') + '] ' + x.message; throw x; }
+      Object.assign(i.fields, body);
+    }
     if (sub) {
       try { await graph(`/sites/${siteId}/lists/${subId}/items/${sub.id}/fields`, {method: 'PATCH', body: JSON.stringify(body)}); Object.assign(sub.fields, body); }
       catch (x) { if (!invJoin) throw x; }
@@ -277,7 +281,7 @@ $('#det').addEventListener('submit', async e => {
   } catch (x) {
     busy(b, false); msg.className = 'jmsg err';
     msg.textContent = x.status === 403 || x.status === 401 ? 'You can view these details but not change them. Ask IT for edit access.'
-      : /not recognized|does not exist|Field/i.test(x.message) ? 'The joining columns are not set up in SharePoint yet. Please tell IT.'
+      : /not recognized|does not exist|Field/i.test(x.message) ? 'A joining column is missing or named differently in SharePoint. Please tell IT: ' + (x.message === 'Field' ? 'joining columns not found.' : x.message)
       : 'Could not save: ' + x.message;
   }
 });
